@@ -1,0 +1,9 @@
+site_name: homerun2-backstage-catcher
+site_description: "Order events from homerun2 as Backstage notifications (bell)"
+nav:
+  - Home: index.md
+  - Configuration: configuration.md
+  - Deployment: deployment.md
+  - CI/CD: cicd.md
+plugins:
+  - techdocs-core

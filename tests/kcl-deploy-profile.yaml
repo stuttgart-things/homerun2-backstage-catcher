@@ -1,0 +1,12 @@
+---
+# Rendered by `task render-manifests-quick` and by the Release workflow, which
+# pushes the result as the kustomize base
+# ghcr.io/stuttgart-things/homerun2-backstage-catcher-kustomize and replaces
+# config.image with the released version (kustomize-image-key).
+config.image: ghcr.io/stuttgart-things/homerun2-backstage-catcher:main
+config.namespace: homerun2
+config.redisAddr: redis-stack.homerun2.svc.cluster.local
+config.redisPort: "6379"
+config.redisStream: messages
+config.redisPassword: changeme # pragma: allowlist secret
+config.consumerGroup: homerun2-backstage-catcher

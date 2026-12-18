@@ -1,0 +1,28 @@
+---
+name: Release
+on:
+  workflow_run:
+    workflows: ["Build, Push & Scan Container Image"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  release:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.workflow_run.conclusion == 'success'
+    uses: stuttgart-things/github-workflow-templates/.github/workflows/call-go-release.yaml@main
+    with:
+      runs-on: ubuntu-latest
+      stage-image: true
+      # Renders kcl/ with the deploy profile and pushes it as a kustomize
+      # base (OCI). kustomize-image-key substitutes the released version
+      # into config.image, so the base pins a real tag, not the profile's
+      # :main placeholder.
+      push-kustomize: true
+      kcl-source-dir: kcl
+      kcl-profile-file: tests/kcl-deploy-profile.yaml
+      kustomize-oci-repo: ghcr.io/stuttgart-things/homerun2-backstage-catcher-kustomize
+      kustomize-image-key: config.image
+    secrets: inherit # pragma: allowlist secret
