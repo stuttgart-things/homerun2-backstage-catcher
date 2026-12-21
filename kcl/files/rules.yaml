@@ -1,0 +1,30 @@
+# Default rules of homerun2-backstage-catcher: order messages of
+# machinery-order-service in the Backstage bell. The first rule whose
+# filter matches wins; a message no rule matches is not notified.
+# Overridable with config.rules (the whole file).
+rules:
+  # Orders, teardowns and changes that wait for a decision (tags
+  # awaitingapproval, teardownawaitingapproval, changeawaitingapproval) go
+  # to the approvers, with a link to Backstage's approvals page.
+  - name: order-awaiting-approval
+    match:
+      system: machinery-order-service
+    tags_contain: [awaitingapproval]
+    recipients:
+      - group:default/backstage-platform
+    link: /approvals
+    severity: high
+    topic: orders
+  # Everything else about an order goes to its owner or orderer
+  # (assigneename: user:default/<name> or group:default/<name>), linked to
+  # the order's page in Backstage; the message's url (the order in the
+  # service's UI or its pull request) without an order=<id> tag.
+  - name: order-events
+    match:
+      system: machinery-order-service
+    recipients:
+      - "{field:assigneename}"
+    link:
+      - "/orders/{tag:order}"
+      - "{field:url}"
+    topic: orders

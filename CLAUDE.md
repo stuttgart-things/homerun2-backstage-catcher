@@ -27,8 +27,21 @@ homerun2-backstage-catcher — Order events from homerun2 as Backstage notificat
 ### Commit messages
 
 - Use conventional commits: `fix:`, `feat:`, `test:`, `chore:`, `docs:`
-- End with `Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>` when Claude authored
+- End with the `Co-Authored-By:` line of the model that wrote it when Claude authored
 - Include `Closes #<issue-number>` to auto-close issues
+
+## Architecture
+
+- `internal/catcher`: Redis Streams consumer (redisqueue). A handler error
+  leaves the message pending; it is redelivered after `VISIBILITY_TIMEOUT`.
+  New groups start at `$`. `BackstageHandler` returns an error only for
+  failures a retry may fix (`backstage.Retryable`).
+- `internal/rules`: rules file (first match wins), filters and
+  `{field:…}`/`{tag:…}` placeholders as in homerun2-notification-catcher.
+- `internal/backstage`: client for `POST /api/notifications/notifications`;
+  scope = message ID (no duplicates on redelivery).
+- `kcl/files/rules.yaml`: default rules (machinery-order-service), tested by
+  `internal/rules` (`TestDefaultRules`).
 
 ## Code Conventions
 

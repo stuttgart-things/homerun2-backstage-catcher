@@ -15,6 +15,11 @@ _redisPort = option("config.redisPort")
 _redisStream = option("config.redisStream")
 _redisPassword = option("config.redisPassword")
 _consumerGroup = option("config.consumerGroup")
+_backstageUrl = option("config.backstageUrl")
+_backstageToken = option("config.backstageToken")
+_backstageTokenSecret = option("config.backstageTokenSecret")
+_rules = option("config.rules")
+_visibilityTimeout = option("config.visibilityTimeout")
 _logFormat = option("config.logFormat")
 _logLevel = option("config.logLevel")
 _extraEnvVars = option("config.extraEnvVars") or {}
@@ -39,6 +44,16 @@ config: schema.Homerun2Service = schema.Homerun2Service {
         redisPassword = _redisPassword
     if _consumerGroup:
         consumerGroup = _consumerGroup
+    if _backstageUrl:
+        backstageUrl = _backstageUrl
+    if _backstageToken:
+        backstageToken = _backstageToken
+    if _backstageTokenSecret:
+        backstageTokenSecret = _backstageTokenSecret
+    if _rules:
+        rules = _rules
+    if _visibilityTimeout:
+        visibilityTimeout = _visibilityTimeout
     if _logFormat:
         logFormat = _logFormat
     if _logLevel:

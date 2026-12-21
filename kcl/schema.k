@@ -34,6 +34,23 @@ schema Homerun2Service:
     # pod is its own consumer (CONSUMER_NAME is the pod name).
     consumerGroup: str = "homerun2-backstage-catcher"
 
+    # Backstage (BACKSTAGE_URL; BACKSTAGE_TOKEN from the Secret
+    # backstageTokenSecret, key token). backstageToken renders that Secret;
+    # leave it empty and create the Secret yourself (SOPS, ESO) instead.
+    # An empty backstageUrl runs the catcher log-only.
+    backstageUrl: str = ""
+    backstageToken: str = ""
+    backstageTokenSecret: str = "{}-backstage".format(name)
+
+    # Rules (RULES_FILE, mounted from the <name>-rules ConfigMap): who gets a
+    # notification for which message. Empty = files/rules.yaml, the rules
+    # for machinery-order-service.
+    rules: str = ""
+
+    # VISIBILITY_TIMEOUT: how long a message whose notification failed stays
+    # pending before it is delivered again (Go duration)
+    visibilityTimeout: str = "1m"
+
     # Logging (LOG_FORMAT: json or text, LOG_LEVEL: debug, info, warn, error)
     logFormat: str = "json"
     logLevel: str = "info"

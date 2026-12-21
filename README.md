@@ -9,8 +9,16 @@ Order events from homerun2 as Backstage notifications (bell)
 The catcher connects to a Redis Stream (default: `messages`) via consumer group `homerun2-backstage-catcher` and processes incoming messages.
 
 ```
-producer → Redis Stream → homerun2-backstage-catcher → slog output
+machinery-order-service → omni-pitcher → Redis Stream → homerun2-backstage-catcher → POST /api/notifications/notifications → Backstage bell
 ```
+
+Rules (YAML, `RULES_FILE`) decide who gets which message: by default orders,
+teardowns and changes waiting for approval go to the platform group with a
+link to `/approvals`, every other order message to its orderer with a link to
+`/orders/<id>`, topic `orders`. A message is acknowledged only once Backstage
+took it, so nothing is lost while Backstage is down and a redelivery replaces
+its notification instead of doubling it. See
+[docs/configuration.md](docs/configuration.md).
 
 ## Deployment
 
@@ -54,6 +62,10 @@ See [docs/deployment.md](docs/deployment.md) for the profile parameters.
 | `REDIS_STREAM` | Redis stream name | `messages` |
 | `CONSUMER_GROUP` | Consumer group name | `homerun2-backstage-catcher` |
 | `CONSUMER_NAME` | Consumer name | hostname |
+| `BACKSTAGE_URL` | Backstage backend URL; empty = log only | (empty) |
+| `BACKSTAGE_TOKEN` | Static token (`backend.auth.externalAccess`) | (empty) |
+| `RULES_FILE` | Rules file | `/etc/homerun2-backstage-catcher/rules.yaml` |
+| `VISIBILITY_TIMEOUT` | Redelivery of a failed message after | `1m` |
 | `LOG_FORMAT` | `json` or `text` | `json` |
 | `LOG_LEVEL` | `debug`, `info`, `warn`, `error` | `info` |
 

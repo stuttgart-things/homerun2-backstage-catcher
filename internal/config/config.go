@@ -4,6 +4,7 @@ import (
 	"log/slog"
 	"os"
 	"strings"
+	"time"
 
 	homerun "github.com/stuttgart-things/homerun-library/v4"
 )
@@ -44,4 +45,38 @@ func SetupLogging() {
 	}
 
 	slog.SetDefault(slog.New(handler))
+}
+
+// BackstageConfig is where notifications go (BACKSTAGE_URL,
+// BACKSTAGE_TOKEN) and by which rules (RULES_FILE).
+type BackstageConfig struct {
+	URL       string
+	Token     string
+	RulesFile string
+}
+
+// LoadBackstageConfig reads the Backstage settings. An empty URL means
+// log-only: no notifications are sent.
+func LoadBackstageConfig() BackstageConfig {
+	return BackstageConfig{
+		URL:       homerun.GetEnv("BACKSTAGE_URL", ""),
+		Token:     homerun.GetEnv("BACKSTAGE_TOKEN", ""),
+		RulesFile: homerun.GetEnv("RULES_FILE", "/etc/homerun2-backstage-catcher/rules.yaml"),
+	}
+}
+
+// VisibilityTimeout is VISIBILITY_TIMEOUT (a Go duration, e.g. 1m): how
+// long a message whose notification failed stays pending before it is
+// delivered again. Invalid or empty is 0 (the catcher's default).
+func VisibilityTimeout() time.Duration {
+	v := strings.TrimSpace(homerun.GetEnv("VISIBILITY_TIMEOUT", ""))
+	if v == "" {
+		return 0
+	}
+	d, err := time.ParseDuration(v)
+	if err != nil || d < 0 {
+		slog.Warn("invalid VISIBILITY_TIMEOUT, using the default", "value", v)
+		return 0
+	}
+	return d
 }

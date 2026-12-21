@@ -3,6 +3,7 @@ package catcher
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"os"
@@ -14,8 +15,26 @@ import (
 	"github.com/stuttgart-things/redisqueue"
 )
 
-// MessageHandler processes a caught message.
-type MessageHandler func(msg models.CaughtMessage)
+// MessageHandler processes a caught message. An error leaves the message
+// pending in the consumer group: it is delivered again once it has been
+// idle for the visibility timeout. Return one only for a failure that a
+// later attempt may fix.
+type MessageHandler func(ctx context.Context, msg models.CaughtMessage) error
+
+// Options tune the consumer.
+type Options struct {
+	// VisibilityTimeout is how long a message that failed (or whose
+	// consumer died) stays pending before it is delivered again; 0 means
+	// DefaultVisibilityTimeout.
+	VisibilityTimeout time.Duration
+	// StartID is where a new consumer group starts: "$" (only new
+	// messages, the default) or "0" (the whole stream). An existing group
+	// goes on where it stopped.
+	StartID string
+}
+
+// DefaultVisibilityTimeout is the default of Options.VisibilityTimeout.
+const DefaultVisibilityTimeout = time.Minute
 
 // Catcher defines the interface for message consumption backends.
 type Catcher interface {
@@ -33,7 +52,9 @@ type RedisCatcher struct {
 }
 
 // NewRedisCatcher creates a consumer connected to the given Redis stream.
-func NewRedisCatcher(rc homerun.RedisConfig, groupName, consumerName string, handlers ...MessageHandler) (*RedisCatcher, error) {
+func NewRedisCatcher(
+	rc homerun.RedisConfig, groupName, consumerName string, opts Options, handlers ...MessageHandler,
+) (*RedisCatcher, error) {
 	if consumerName == "" {
 		hostname, _ := os.Hostname()
 		consumerName = hostname
@@ -41,11 +62,23 @@ func NewRedisCatcher(rc homerun.RedisConfig, groupName, consumerName string, han
 
 	addr := fmt.Sprintf("%s:%s", rc.Addr, rc.Port)
 
+	visibility := opts.VisibilityTimeout
+	if visibility <= 0 {
+		visibility = DefaultVisibilityTimeout
+	}
+	startID := opts.StartID
+	if startID == "" {
+		startID = "$"
+	}
+
 	consumer, err := redisqueue.NewConsumerWithOptions(&redisqueue.ConsumerOptions{
 		Name:        consumerName,
 		GroupName:   groupName,
 		BufferSize:  100,
 		Concurrency: 10,
+		// Without it a message whose handler failed is never delivered
+		// again (redisqueue reclaims nothing at 0).
+		VisibilityTimeout: visibility,
 		RedisOptions: &redisqueue.RedisOptions{
 			Addr:     addr,
 			Password: rc.Password,
@@ -67,7 +100,9 @@ func NewRedisCatcher(rc homerun.RedisConfig, groupName, consumerName string, han
 		handlers:    handlers,
 	}
 
-	consumer.Register(rc.Stream, c.handleMessage)
+	// redisqueue's Register starts a new group at "0": a first start
+	// would notify everything the stream still holds.
+	consumer.RegisterWithLastID(rc.Stream, startID, c.handleMessage)
 
 	return c, nil
 }
@@ -120,11 +155,16 @@ func (c *RedisCatcher) handleMessage(msg *redisqueue.Message) error {
 		CaughtAt: time.Now(),
 	}
 
+	var errs []error
 	for _, h := range c.handlers {
-		h(caught)
+		if err := h(context.Background(), caught); err != nil {
+			errs = append(errs, err)
+		}
 	}
 
-	return nil
+	// not acknowledged: the message stays pending and comes back after
+	// the visibility timeout
+	return errors.Join(errs...)
 }
 
 // resolveMessage fetches the full message payload from Redis JSON using JSON.GET.

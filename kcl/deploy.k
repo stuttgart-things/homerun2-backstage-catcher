@@ -2,6 +2,8 @@
 Deployment for homerun2-backstage-catcher
 """
 
+import crypto
+import configmap
 import labels
 
 config = labels.config
@@ -31,6 +33,10 @@ deployment = {
         template: {
             metadata: {
                 labels: labels.commonLabels
+                # rolls the pods when the rules change (read at startup)
+                annotations: {
+                    "checksum/rules": crypto.sha256(configmap.rulesConfigMap.data["rules.yaml"])
+                }
             }
             spec: {
                 serviceAccountName: config.name
@@ -51,6 +57,19 @@ deployment = {
                                         }
                                     }
                                 }
+                            # optional: a base rendered without backstageUrl
+                            # is turned on by patching BACKSTAGE_URL into the
+                            # ConfigMap and adding this Secret.
+                            {
+                                name: "BACKSTAGE_TOKEN"
+                                valueFrom: {
+                                    secretKeyRef: {
+                                        name: config.backstageTokenSecret
+                                        key: "token"
+                                        optional: True
+                                    }
+                                }
+                            }
                             # Each pod its own consumer in the group.
                             {
                                 name: "CONSUMER_NAME"
@@ -91,6 +110,11 @@ deployment = {
                                 name: "tmp"
                                 mountPath: "/tmp"
                             }
+                            {
+                                name: "rules"
+                                mountPath: "/etc/{}".format(config.name)
+                                readOnly: True
+                            }
                         ]
                     }
                 ]
@@ -107,6 +131,12 @@ deployment = {
                     {
                         name: "tmp"
                         emptyDir: {}
+                    }
+                    {
+                        name: "rules"
+                        configMap: {
+                            name: "{}-rules".format(config.name)
+                        }
                     }
                 ]
                 affinity: {

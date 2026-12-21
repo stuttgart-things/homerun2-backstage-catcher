@@ -21,8 +21,9 @@ The manifests are generated with KCL from `kcl/`:
 | `schema.k`         | Config schema with defaults and checks |
 | `labels.k`         | Command-line options (`config.*`), config instance, common labels |
 | `serviceaccount.k` | ServiceAccount |
-| `configmap.k`      | ConfigMap with the non-secret settings (`envFrom`) |
-| `secret.k`         | Secrets (Redis password), only when set |
+| `configmap.k`      | ConfigMap with the non-secret settings (`envFrom`), ConfigMap `<name>-rules` |
+| `files/rules.yaml` | Default rules (machinery-order-service) |
+| `secret.k`         | Secrets (Redis password, Backstage token), only when set |
 | `deploy.k`         | Deployment |
 | `service.k`, `httproute.k` | None: a catcher serves no HTTP port |
 | `main.k`           | Entry point, emits `manifests` |
@@ -55,6 +56,11 @@ kcl run kcl -D config.image=ghcr.io/stuttgart-things/homerun2-backstage-catcher:
 | `config.redisStream` | `messages` | `REDIS_STREAM` |
 | `config.redisPassword` | (empty) | `REDIS_PASSWORD`, Secret `<name>-redis` when set |
 | `config.consumerGroup` | `homerun2-backstage-catcher` | `CONSUMER_GROUP`; `CONSUMER_NAME` is the pod name |
+| `config.backstageUrl` | (empty) | `BACKSTAGE_URL`; empty = log only |
+| `config.backstageTokenSecret` | `<name>-backstage` | Secret (key `token`) with `BACKSTAGE_TOKEN`; optional |
+| `config.backstageToken` | (empty) | Renders that Secret when set; leave empty and bring the Secret (SOPS, ESO) |
+| `config.rules` | `kcl/files/rules.yaml` | Rules file (ConfigMap `<name>-rules`, `RULES_FILE`); a change rolls the pods |
+| `config.visibilityTimeout` | `1m` | `VISIBILITY_TIMEOUT` |
 | `config.logFormat` | `json` | `LOG_FORMAT` |
 | `config.logLevel` | `info` | `LOG_LEVEL` |
 | `config.extraEnvVars` | `{}` | Further environment variables (ConfigMap) |

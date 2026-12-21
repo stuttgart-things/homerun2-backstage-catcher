@@ -18,6 +18,7 @@ manifests = [
     m for m in [
         serviceaccount.serviceAccount
         configmap.configMap
+        configmap.rulesConfigMap
         secret.secretRedis
         secret.secretToken
         deploy.deployment
