@@ -15,17 +15,24 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
+const (
+	sevCritical = "critical"
+	sevHigh     = "high"
+	sevNormal   = "normal"
+	sevLow      = "low"
+)
+
 // Backstage notification severities.
-var backstageSeverities = []string{"critical", "high", "normal", "low"}
+var backstageSeverities = []string{sevCritical, sevHigh, sevNormal, sevLow}
 
 // homerun2 severities by rank, as in homerun2-notification-catcher.
 var severityRanks = map[string]int{
-	"debug":    0,
-	"info":     1,
-	"success":  1,
-	"warning":  2,
-	"error":    3,
-	"critical": 4,
+	"debug":     0,
+	"info":      1,
+	"success":   1,
+	"warning":   2,
+	"error":     3,
+	sevCritical: 4,
 }
 
 // Config is the rules file.
@@ -216,14 +223,14 @@ func (r Rule) Matches(msg homerun.Message) bool {
 // critical, error and warning are high, debug is low, the rest normal.
 func Severity(s string) string {
 	switch strings.ToLower(strings.TrimSpace(s)) {
-	case "critical":
-		return "critical"
+	case sevCritical:
+		return sevCritical
 	case "error", "warning":
-		return "high"
+		return sevHigh
 	case "debug":
-		return "low"
+		return sevLow
 	default:
-		return "normal"
+		return sevNormal
 	}
 }
 
@@ -267,7 +274,10 @@ func TagValue(tags, key string) string {
 	return ""
 }
 
-var fields = []string{"title", "message", "severity", "author", "timestamp", "system", "tags", "assigneeaddress", "assigneename", "artifacts", "url"}
+var fields = []string{
+	"title", "message", "severity", "author", "timestamp", "system",
+	"tags", "assigneeaddress", "assigneename", "artifacts", "url",
+}
 
 // Field is a message field by its JSON name, case-insensitive.
 func Field(msg homerun.Message, key string) string {

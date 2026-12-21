@@ -60,7 +60,7 @@ func TestDefaultRules(t *testing.T) {
 		},
 		{
 			name:       "rejected goes to the orderer",
-			msg:        mos("Order ord-1 rejected", "error", "order,cancelled,order=ord-1,approval,rejected", "https://pr/1"),
+			msg:        mos("Order ord-1 rejected", "error", "order,failed,order=ord-1,approval,rejected", "https://pr/1"),
 			rule:       "order-events",
 			recipients: []string{"user:default/alice"},
 			link:       "/orders/ord-1",
@@ -167,7 +167,7 @@ func TestParseRefuses(t *testing.T) {
 		"no recipients":    "rules:\n  - name: a\n",
 		"bad severity":     "rules:\n  - name: a\n    recipients: [x]\n    severity: error\n",
 		"bad severity_min": "rules:\n  - name: a\n    recipients: [x]\n    severity_min: loud\n",
-		"unknown field":    "rules:\n  - name: a\n    recipients: [x]\n    match: {colour: red}\n",
+		"unknown field":    "rules:\n  - name: a\n    recipients: [x]\n    match: {shape: round}\n",
 	} {
 		t.Run(name, func(t *testing.T) {
 			if _, err := Parse([]byte(y)); err == nil {

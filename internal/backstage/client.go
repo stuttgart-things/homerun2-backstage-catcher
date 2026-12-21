@@ -51,6 +51,9 @@ type Client struct {
 	HTTP *http.Client
 }
 
+// maxErrorBody is how much of an error answer goes into a StatusError.
+const maxErrorBody = 512
+
 // StatusError is a non-2xx answer.
 type StatusError struct {
 	StatusCode int
@@ -102,7 +105,7 @@ func (c *Client) Send(ctx context.Context, r Request) error {
 	}
 	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		b, _ := io.ReadAll(io.LimitReader(resp.Body, 512))
+		b, _ := io.ReadAll(io.LimitReader(resp.Body, maxErrorBody))
 		return &StatusError{StatusCode: resp.StatusCode, Body: strings.TrimSpace(string(b))}
 	}
 	_, _ = io.Copy(io.Discard, resp.Body)

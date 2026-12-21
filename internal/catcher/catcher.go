@@ -52,7 +52,9 @@ type RedisCatcher struct {
 }
 
 // NewRedisCatcher creates a consumer connected to the given Redis stream.
-func NewRedisCatcher(rc homerun.RedisConfig, groupName, consumerName string, opts Options, handlers ...MessageHandler) (*RedisCatcher, error) {
+func NewRedisCatcher(
+	rc homerun.RedisConfig, groupName, consumerName string, opts Options, handlers ...MessageHandler,
+) (*RedisCatcher, error) {
 	if consumerName == "" {
 		hostname, _ := os.Hostname()
 		consumerName = hostname
