@@ -37,7 +37,7 @@ rules:
     # tags_exclude: [test]             # none of these substrings
     # severity_min: warning            # homerun2 severity floor
     recipients:                  # entity refs; Backstage expands a group to its members
-      - group:default/backstage-platform
+      - group:default/platform-team
     link: /approvals             # relative to Backstage's frontend, or absolute
     severity: high               # critical, high, normal, low; default from the message
     topic: orders                # users can mute a topic in Backstage

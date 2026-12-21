@@ -6,12 +6,15 @@ rules:
   # Orders, teardowns and changes that wait for a decision (tags
   # awaitingapproval, teardownawaitingapproval, changeawaitingapproval) go
   # to the approvers, with a link to Backstage's approvals page.
+  # platform-team: the group sthings-backstage gives the ZITADEL role
+  # backstage-platform (auth-zitadel/resolver.ts), the approvers of the
+  # ManagementClusters' approval rules.
   - name: order-awaiting-approval
     match:
       system: machinery-order-service
     tags_contain: [awaitingapproval]
     recipients:
-      - group:default/backstage-platform
+      - group:default/platform-team
     link: /approvals
     severity: high
     topic: orders
