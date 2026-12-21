@@ -22,5 +22,18 @@ secretRedis = {
     }
 } if config.redisPassword else None
 
-# A catcher has no auth token.
-secretToken = None
+# Backstage service token (BACKSTAGE_TOKEN), rendered only when set;
+# otherwise the Secret backstageTokenSecret comes from elsewhere.
+secretToken = {
+    apiVersion: "v1"
+    kind: "Secret"
+    metadata: {
+        name: config.backstageTokenSecret
+        namespace: config.namespace
+        labels: labels.commonLabels
+    }
+    type: "Opaque"
+    data: {
+        token: base64.encode(config.backstageToken)
+    }
+} if config.backstageToken else None

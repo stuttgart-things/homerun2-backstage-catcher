@@ -7,9 +7,11 @@ import (
 	"runtime"
 	"syscall"
 
+	"github.com/stuttgart-things/homerun2-backstage-catcher/internal/backstage"
 	"github.com/stuttgart-things/homerun2-backstage-catcher/internal/banner"
 	"github.com/stuttgart-things/homerun2-backstage-catcher/internal/catcher"
 	"github.com/stuttgart-things/homerun2-backstage-catcher/internal/config"
+	"github.com/stuttgart-things/homerun2-backstage-catcher/internal/rules"
 
 	homerun "github.com/stuttgart-things/homerun-library/v4"
 )
@@ -35,7 +37,25 @@ func main() {
 	consumerGroup := homerun.GetEnv("CONSUMER_GROUP", "homerun2-backstage-catcher")
 	consumerName := homerun.GetEnv("CONSUMER_NAME", "")
 
-	c, err := catcher.NewRedisCatcher(redisConfig, consumerGroup, consumerName, catcher.LogHandler())
+	handlers := []catcher.MessageHandler{catcher.LogHandler()}
+	bc := config.LoadBackstageConfig()
+	if bc.URL == "" {
+		slog.Warn("BACKSTAGE_URL is not set: messages are only logged, no notifications are sent")
+	} else {
+		rs, err := rules.Load(bc.RulesFile)
+		if err != nil {
+			slog.Error("failed to load rules", "file", bc.RulesFile, "error", err)
+			os.Exit(1)
+		}
+		if bc.Token == "" {
+			slog.Warn("BACKSTAGE_TOKEN is not set: Backstage will refuse the notifications")
+		}
+		handlers = append(handlers, catcher.BackstageHandler(rs, &backstage.Client{BaseURL: bc.URL, Token: bc.Token}))
+		slog.Info("backstage notifications on", "url", bc.URL, "rules_file", bc.RulesFile, "rules", len(rs.Rules))
+	}
+
+	c, err := catcher.NewRedisCatcher(redisConfig, consumerGroup, consumerName,
+		catcher.Options{VisibilityTimeout: config.VisibilityTimeout()}, handlers...)
 	if err != nil {
 		slog.Error("failed to create catcher", "error", err)
 		os.Exit(1)
