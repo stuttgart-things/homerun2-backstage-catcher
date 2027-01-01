@@ -12,7 +12,7 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' ||
       github.event.workflow_run.conclusion == 'success'
-    uses: stuttgart-things/github-workflow-templates/.github/workflows/call-go-release.yaml@main
+    uses: stuttgart-things/github-workflow-templates/.github/workflows/call-go-release.yaml@cfb3016e23f3955d990d27bf42659fc94dd2749f # v3.1.0
     with:
       runs-on: ubuntu-latest
       stage-image: true

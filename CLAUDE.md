@@ -11,7 +11,7 @@ homerun2-backstage-catcher — Order events from homerun2 as Backstage notificat
 - **Library**: `homerun-library` for shared types and helpers
 - **Build**: ko (`.ko.yaml`), no Dockerfile
 - **Deploy**: KCL manifests (`kcl/`), released as a kustomize OCI base
-- **CI**: Dagger modules (`dagger/main.go`), Taskfile
+- **CI**: Dagger modules (`.dagger/homerun2-backstage-catcher/main.go`), Taskfile
 - **Infra**: GitHub Actions, semantic-release, renovate
 
 ## Git Workflow

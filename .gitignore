@@ -1,5 +1,5 @@
 # Binaries
-homerun2-backstage-catcher
+/homerun2-backstage-catcher
 *.exe
 *.test
 *.out
