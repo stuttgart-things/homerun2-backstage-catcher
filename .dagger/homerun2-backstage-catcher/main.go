@@ -7,14 +7,14 @@ package main
 
 import (
 	"context"
-	"dagger/dagger/internal/dagger"
+	"dagger/homerun2-backstage-catcher/internal/dagger"
 	"fmt"
 )
 
-type Dagger struct{}
+type Homerun2BackstageCatcher struct{}
 
 // Lint runs golangci-lint on the source code
-func (m *Dagger) Lint(
+func (m *Homerun2BackstageCatcher) Lint(
 	ctx context.Context,
 	src *dagger.Directory,
 	// +optional
@@ -27,7 +27,7 @@ func (m *Dagger) Lint(
 }
 
 // Build compiles the Go binary
-func (m *Dagger) Build(
+func (m *Homerun2BackstageCatcher) Build(
 	ctx context.Context,
 	src *dagger.Directory,
 	// +optional
@@ -57,7 +57,7 @@ func (m *Dagger) Build(
 }
 
 // BuildImage builds a container image using ko and optionally pushes it
-func (m *Dagger) BuildImage(
+func (m *Homerun2BackstageCatcher) BuildImage(
 	ctx context.Context,
 	src *dagger.Directory,
 	// +optional
@@ -74,7 +74,7 @@ func (m *Dagger) BuildImage(
 }
 
 // ScanImage scans a container image for vulnerabilities using Trivy
-func (m *Dagger) ScanImage(
+func (m *Homerun2BackstageCatcher) ScanImage(
 	ctx context.Context,
 	imageRef string,
 	// +optional
@@ -87,7 +87,7 @@ func (m *Dagger) ScanImage(
 }
 
 // BuildAndTestBinary builds the binary and runs integration tests with Redis
-func (m *Dagger) BuildAndTestBinary(
+func (m *Homerun2BackstageCatcher) BuildAndTestBinary(
 	ctx context.Context,
 	source *dagger.Directory,
 	// +optional
